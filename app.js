@@ -1,7 +1,7 @@
 /* VR Tech Solutions enterprise portal. Supabase RLS/server-side workflows are the security boundary. */
 const SUPABASE_URL="https://ugpqkphnwivnecmjnljo.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_F9ecHqri0HHV5CmUA6jZpQ_FCWjTQo0";
-let sb=null,currentUser=null,currentRole="staff";
+let sb=null,currentUser=null,currentRole="staff",activeUserId=null,activationTask=null;
 const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 const tables={customers:"customers",enquiries:"enquiries",projects:"projects",finance:"transactions",staff:"staff",invoices:"invoices",tickets:"support_tickets",approvals:"approval_requests",audit:"audit_logs"};
@@ -12,7 +12,27 @@ function stat(label,value="—",hint=""){return `<div class="stat"><div class="l
 function addNav(){const nav=$("nav");[["crm","◎","CRM Overview"],["pipeline","▤","Project Pipeline"],["team","◫","Team Performance"],["tickets","✉","Support Center"],["approvals","✓","Approval Workflow"],["audit","≡","Audit Logs"],["compliance","⎈","Compliance Center"],["access","⚿","Roles & Access"],["sales","↗","Sales Reports"]].forEach(([p,i,l])=>{if(nav&&!nav.querySelector(`[data-page="${p}"]`))nav.insertAdjacentHTML("beforeend",`<button data-page="${p}"><span class="nav-icon">${i}</span>${l}</button>`)})}
 function showLogin(message=""){ $("loginView").classList.remove("hidden");$("appView").classList.add("hidden");$("resetView").classList.add("hidden");if(message)$("loginMessage").textContent=message }
 function showApp(){ $("loginView").classList.add("hidden");$("resetView").classList.add("hidden");$("appView").classList.remove("hidden");renderPage("dashboard") }
-async function signOut(){if(sb)await sb.auth.signOut();currentUser=null;currentRole="staff";showLogin("You have signed out.")}
+async function activateSession(user){
+ if(!user?.id||!sb)return false;
+ if(activeUserId===user.id){currentUser=user;return true}
+ if(activationTask){await activationTask;if(activeUserId===user.id){currentUser=user;return true}}
+ activationTask=(async()=>{
+  const {data,error}=await sb.from("user_roles").select("role").eq("user_id",user.id).maybeSingle();
+  if(error||!data?.role){
+   currentUser=null;currentRole="staff";activeUserId=null;
+   await sb.auth.signOut();
+   showLogin("This account is not authorized for the VR TECH SOLUTIONS Admin Portal. Contact the portal administrator.");
+   return false;
+  }
+  const role=String(data.role).toLowerCase();
+  currentUser=user;currentRole=Object.hasOwn(rolePages,role)?role:"staff";activeUserId=user.id;
+  document.querySelectorAll("#nav [data-page]").forEach(b=>b.hidden=!accessible(b.dataset.page));
+  showApp();
+  return true;
+ })();
+ try{return await activationTask}finally{activationTask=null}
+}
+async function signOut(){if(sb)await sb.auth.signOut();currentUser=null;currentRole="staff";activeUserId=null;showLogin("You have signed out.")}
 async function signIn(email,password){if(!sb){$("loginMessage").textContent="Supabase did not initialize.";return}const {error}=await sb.auth.signInWithPassword({email,password});if(error){$("loginMessage").textContent=error.message;return}showApp()}
 async function forgotPassword(){const email=$("email").value.trim();if(!email){$("loginMessage").textContent="Enter your email first.";return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://admin.vrtechsolutions24.in"});$("loginMessage").textContent=error?error.message:"Password reset email sent."}
 function dashboardHTML(){return `<div class="grid">${stat("Total Customers")}${stat("Open Enquiries")}${stat("Active Projects")}${stat("Pending Payments")}${stat("Total Income")}${stat("Total Expenses")}${stat("Net Profit")}${stat("Team Members")}</div><div class="section"><h2>Revenue performance · recent months</h2><div id="dashboardChart" class="empty">Loading real transaction data…</div></div><div class="section"><h2>Quick Actions</h2><div class="quick"><button data-go="crm"><strong>◎ CRM overview</strong><span>Review customer and lead funnel</span></button><button data-go="pipeline"><strong>▤ Project pipeline</strong><span>Track delivery stages</span></button><button data-go="tickets"><strong>✉ Support center</strong><span>Manage customer issues</span></button><button data-go="approvals"><strong>✓ Approval inbox</strong><span>Review company requests</span></button><button data-go="sales"><strong>↗ Sales reports</strong><span>Download data and charts</span></button><button data-go="audit"><strong>≡ Audit activity</strong><span>Review protected audit events</span></button></div></div><div class="section"><h2>Recent transactions</h2><div id="recentActivity" class="empty">Loading…</div></div><div class="section"><h2>Action center</h2><div id="dashboardAlerts" class="notice-list">Loading alerts…</div></div>`}
