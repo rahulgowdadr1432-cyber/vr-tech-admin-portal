@@ -73,7 +73,17 @@ async function runProjectChecks(){
  const issues=$("projectIssueList");if(issues)issues.innerHTML=managedProjects.filter(p=>projectChecks[p.id]?.state!=="online").map(p=>"<div class=\"notice-row\"><b>"+esc(projectChecks[p.id]?.label||"Not checked")+" · "+esc(p.name)+"</b><br>"+esc(p.note||"Inspect hosting, DNS and server logs.")+"</div>").join("")||"No confirmed website/API problems found.";
  const time=$("projectCheckTime");if(time)time.textContent="Last checked: "+now;if(b){b.disabled=false;b.textContent="Check all projects"}
 }
-async function loadProjectPortfolio(){drawProjectDirectory();const all=Object.values(projectChecks),nums=[managedProjects.length,all.filter(x=>x.state==="online").length,all.filter(x=>x.state==="problem").length,managedProjects.length-all.filter(x=>x.state==="online"||x.state==="problem").length];document.querySelectorAll("#projectSummary .stat .value").forEach((x,i)=>x.textContent=nums[i]);const last=all.map(x=>x.checkedAt).filter(Boolean).sort().at(-1);if(last)$("projectCheckTime").textContent="Last checked: "+last;$("checkAllProjects").onclick=runProjectChecks;$("openAllProjects").onclick=()=>managedProjects.filter(p=>p.url).forEach(p=>window.open(p.url,"_blank","noopener"))}
+async function loadProjectPortfolio(){
+ drawProjectDirectory();
+ const check=$("checkAllProjects"),open=$("openAllProjects");
+ if(check)check.onclick=()=>runProjectChecks().catch(e=>console.error("Project health check failed",e));
+ if(open)open.onclick=()=>managedProjects.filter(p=>p.url).forEach(p=>window.open(p.url,"_blank","noopener"));
+ await runProjectChecks().catch(e=>{
+  console.error("Automatic project health check failed",e);
+  const report=$("projectHealthReport");
+  if(report)report.textContent="Health check could not run. Please press Check all projects.";
+ });
+}
 
 function recordHealthTransitions(){const now=new Date().toISOString();for(const p of managedProjects){const current=projectChecks[p.id]?.state;if(!current||current==="planned"||current==="unknown")continue;const previous=previousHealthStates[p.id];if(current==="problem"&&previous!=="problem")healthNotifications.unshift({id:p.id+"-"+now,type:"problem",name:p.name,message:projectChecks[p.id].label,time:now,read:false});else if(current==="online"&&previous==="problem")healthNotifications.unshift({id:p.id+"-recovered-"+now,type:"recovered",name:p.name,message:"Service is reachable again.",time:now,read:false});previousHealthStates[p.id]=current;}healthNotifications=healthNotifications.slice(0,40);localStorage.setItem("vr-health-notifications",JSON.stringify(healthNotifications));localStorage.setItem("vr-health-last-states",JSON.stringify(previousHealthStates));updateHealthNotificationBadge();}
 function updateHealthNotificationBadge(){const b=document.querySelector(".notification");if(!b)return;const active=healthNotifications.some(n=>n.type==="problem"&&!n.read);b.classList.toggle("has-health-alert",active);b.style.boxShadow=active?"0 0 0 2px #dc5555":"none";b.setAttribute("aria-label",active?"Notifications · service issue detected":"Notifications");}
