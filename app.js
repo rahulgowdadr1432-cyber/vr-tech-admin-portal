@@ -85,16 +85,17 @@ async function runSSLChecks(){
    const response=await fetch("https://api.domainee.dev/v1/tools/ssl-check?host="+encodeURIComponent(item.host),{method:"GET",cache:"no-store",signal:ac.signal,headers:{Accept:"application/json"}});
    const payload=await response.json();
    if(!response.ok||payload?.ok!==true||!payload.data)throw new Error(payload?.error?.message||("HTTP "+response.status));
-   const d=payload.data,days=Number(d.daysUntilExpiry),valid=d.authorized===true&&d.expired!==true&&Number.isFinite(days)&&days>0;
-   return {...item,state:!valid?"problem":days<=14?"warning":"valid",days,expires:d.validTo,issuer:d.issuer?.O||d.issuer?.CN||"Certificate Authority",protocol:d.protocol||"—"};
+   const d=payload.data,days=Number(d.daysUntilExpiry),dateExpired=d.expired===true||days<=0,chainValid=d.authorized===true;
+   const state=dateExpired?"problem":(!chainValid?"warning":(days<=14?"warning":"valid"));
+   return {...item,state,days,expires:d.validTo,issuer:d.issuer?.O||d.issuer?.CN||"Certificate Authority",protocol:d.protocol||"—",authorized:chainValid,authorizationError:d.authorizationError||"",subjectCN:d.subject?.CN||"—",altNames:Array.isArray(d.altNames)?d.altNames:[]};
   }catch(e){return {...item,state:"unknown",error:e.name==="AbortError"?"Timed out":e.message||"Unable to verify"}}
   finally{clearTimeout(tm)}
  }));
  if(out){
   const rows=results.map(r=>{
-   const label=r.state==="valid"?"Valid":r.state==="warning"?"Expiring soon":r.state==="problem"?"Invalid / expired":"Unable to verify";
+   const label=r.state==="valid"?"Valid":r.state==="warning"?(r.authorized===false?"Chain validation warning":"Expiring soon"):r.state==="problem"?"Expired":"Unable to verify";
    const color=r.state==="valid"?"#15803d":r.state==="warning"?"#b45309":r.state==="problem"?"#b91c1c":"#64748b";
-   const detail=r.state==="unknown"?r.error:(r.state==="problem"?"Certificate expired, unauthorized or invalid":(r.days+" days remaining"));
+   const detail=r.state==="unknown"?r.error:(r.state==="problem"?"Certificate expiry date has passed":(r.authorized===false?(r.authorizationError||"Certificate chain could not be validated"):(r.days+" days remaining")));
    return '<tr><td><b>'+escHtml(r.name)+'</b><br><small>'+escHtml(r.host)+'</small></td><td><b style="color:'+color+'">'+label+'</b><br><small>'+escHtml(detail)+'</small></td><td>'+escHtml(r.expires?new Date(r.expires).toLocaleString():"—")+'</td><td>'+escHtml(r.issuer)+'</td><td>'+escHtml(r.protocol)+'</td></tr>';
   }).join("");
   out.classList.remove("empty");
