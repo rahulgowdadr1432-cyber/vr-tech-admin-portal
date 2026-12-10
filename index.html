@@ -171,6 +171,78 @@
     @media(max-width:760px){#loginView{grid-template-columns:1fr}.login-pane{min-height:100vh;padding:18px 14px 70px}.screenshot-card{max-width:520px;padding:27px 22px 22px}.login-footer{flex-wrap:wrap;justify-content:center;text-align:center}.login-card-brand img{width:225px}}
     @media(max-width:420px){.screenshot-card h1{font-size:29px}.screenshot-card .login-company{font-size:15px}.screenshot-card .login-subtitle{font-size:13px}.login-options{font-size:11px}.forgot-link{font-size:11px}}
 
+
+    /* Theme switch fix: retain the existing navy/blue brand palette and restore readable dark-mode contrast. */
+    body:not(.theme-light){color-scheme:dark;background:#091522;color:#e8f0f3}
+    body:not(.theme-light) #appView{background:#091522}
+    body:not(.theme-light) .sidebar{border-right-color:rgba(163,194,203,.18);background:rgba(9,24,37,.96)}
+    body:not(.theme-light) .logo{border-bottom-color:rgba(163,194,203,.18)}
+    body:not(.theme-light) .logo h2{color:#e9f1f4}
+    body:not(.theme-light) .logo small{color:#a7bac4}
+    body:not(.theme-light) .nav-label{color:#9aafb9}
+    body:not(.theme-light) #nav button{color:#c3d1d8}
+    body:not(.theme-light) #nav button:hover{background:#ffffff0b;color:#fff}
+    body:not(.theme-light) #nav button.active{border-color:#53d8c255;background:linear-gradient(110deg,#277c7860,#26728940);color:#b9f5e9}
+    body:not(.theme-light) .sidebar-bottom{border-color:rgba(163,194,203,.18);background:rgba(25,49,62,.72)}
+    body:not(.theme-light) .sidebar-bottom strong{color:#eef3f5}
+    body:not(.theme-light) .sidebar-bottom p{color:#b1c2ca}
+    body:not(.theme-light) .sidebar-bottom button{color:#8cebdc}
+    body:not(.theme-light) .topbar{border-bottom-color:rgba(163,194,203,.18);background:rgba(10,25,38,.96)}
+    body:not(.theme-light) .menu-toggle{color:#e8f0f3}
+    body:not(.theme-light) .search span{color:#a8c0ca}
+    body:not(.theme-light) .search input{border-color:#405a68;background:#102536;color:#eef5f7}
+    body:not(.theme-light) .search input::placeholder{color:#a2b5be}
+    body:not(.theme-light) .icon-button{border-color:rgba(163,194,203,.22);background:#162b3b;color:#d7e5ea}
+    body:not(.theme-light) .profile{color:#e0e9ec}
+    body:not(.theme-light) .avatar{border-color:#53d8c277;background:linear-gradient(145deg,#16465a,#203958);color:#b9f5e9}
+    body:not(.theme-light) .logout{border-color:rgba(163,194,203,.22);background:#162b3b;color:#e2edf0}
+    body:not(.theme-light) .page-heading h1{color:#f1f6f7}
+    body:not(.theme-light) .page-heading p{color:#b0c1c8}
+    body:not(.theme-light) .stat{border-color:rgba(163,194,203,.2);background:linear-gradient(145deg,rgba(25,45,58,.96),rgba(15,31,46,.94));box-shadow:0 12px 32px #02061724}
+    body:not(.theme-light) .stat .label{color:#b6c8cf}
+    body:not(.theme-light) .stat .value{color:#f3f7f8}
+    body:not(.theme-light) .stat .hint{color:#afc1c8}
+    body:not(.theme-light) .section{border-color:rgba(163,194,203,.2);background:linear-gradient(145deg,rgba(23,42,55,.98),rgba(13,29,43,.96));box-shadow:0 12px 32px #02061720}
+    body:not(.theme-light) .section h2{color:#f0f5f6}
+    body:not(.theme-light) .section p{color:#b5c6cd}
+    body:not(.theme-light) .quick button{border-color:rgba(163,194,203,.2);background:rgba(19,39,52,.92);color:#e7f0f2}
+    body:not(.theme-light) .quick button span{color:#b4c6cd}
+    body:not(.theme-light) .formrow label{color:#d0dde2}
+    body:not(.theme-light) .formrow input,
+    body:not(.theme-light) .formrow select,
+    body:not(.theme-light) .formrow textarea{border-color:#405a68;background:#102536;color:#eef5f7}
+    body:not(.theme-light) .formrow input::placeholder,
+    body:not(.theme-light) .formrow textarea::placeholder{color:#a2b5be}
+    body:not(.theme-light) th{border-bottom-color:#36515e;background:#193744;color:#d1e0e5}
+    body:not(.theme-light) td{border-bottom-color:#36515e;color:#e1ebee}
+    body:not(.theme-light) tbody tr:hover{background:#ffffff0b}
+    body:not(.theme-light) .empty{color:#c0d0d6}
+    body:not(.theme-light) .pill{background:#143d36;color:#a5f0df}
+    body:not(.theme-light) .notice{border-color:#74632f;background:#332f1c;color:#f0dfaa}
+    body:not(.theme-light) .board-column{border-color:rgba(163,194,203,.2);background:rgba(13,28,40,.96)}
+    body:not(.theme-light) .board-column h3{color:#e0eaed}
+    body:not(.theme-light) .board-count{color:#b4c6cd}
+    body:not(.theme-light) .board-card{border-color:rgba(163,194,203,.2);background:rgba(24,44,55,.96)}
+    body:not(.theme-light) .board-card strong{color:#eef5f6}
+    body:not(.theme-light) .board-card small{color:#b5c7ce}
+    body:not(.theme-light) .activity-item{border-bottom-color:rgba(163,194,203,.2);color:#e0eaed}
+    body:not(.theme-light) .activity-item small{color:#b0c3ca}
+    body:not(.theme-light) .role-badge{background:#18444a;color:#b7f0e8}
+    body:not(.theme-light) .notification-panel{border-color:rgba(163,194,203,.22);background:rgba(17,35,47,.98)}
+    body:not(.theme-light) .notification-panel h3{color:#f2f7f8}
+    body:not(.theme-light) .notice-row{border-color:rgba(163,194,203,.2);background:#18313c;color:#e2edf0}
+    body:not(.theme-light) .support-meta{color:#b6c7ce}
+    body:not(.theme-light) .team-member{border-color:rgba(163,194,203,.2);background:rgba(15,31,44,.92);color:#e0eaed}
+    body:not(.theme-light) .team-card{border-color:rgba(163,194,203,.2);background:rgba(23,42,55,.92)}
+    body:not(.theme-light) .team-card h3{color:#b7f0e8}
+    body:not(.theme-light) .team-card p{color:#c1d0d5}
+    body:not(.theme-light) #projectDirectory a{color:#8fc4ff}
+    body:not(.theme-light) #projectDirectory small{color:#b6c7ce}
+    body:not(.theme-light) #projectHealthReport p{border-bottom-color:#36515e;color:#dce7eb}
+    body:not(.theme-light) .btn{background:#246fc1;color:#fff}
+    body:not(.theme-light) .btn.secondary{border-color:#405a68;background:#162b3b;color:#e2edf0}
+    @media(max-width:760px){body:not(.theme-light) .sidebar{background:rgba(9,24,37,.98)}body:not(.theme-light) .topbar{background:rgba(10,25,38,.98)}}
+
   </style>
 </head>
 <body>
