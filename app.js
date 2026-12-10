@@ -109,7 +109,7 @@ async function loadProjectPortfolio(){
  if(check)check.onclick=()=>runProjectChecks().catch(e=>console.error("Project health check failed",e));
  if(open)open.onclick=()=>managedProjects.filter(p=>p.url).forEach(p=>window.open(p.url,"_blank","noopener"));
  const sslButton=$("checkSSL");if(sslButton)sslButton.onclick=()=>runSSLChecks().catch(e=>console.error("SSL check failed",e));
- await runSSLChecks().catch(e=>{const box=$("sslCertificateTable");if(box)box.textContent="SSL check could not run. Please try again.";});
+ // SSL checks are user-triggered to respect the free API's daily rate limit.
  await runProjectChecks().catch(e=>{
   console.error("Automatic project health check failed",e);
   const report=$("projectHealthReport");
