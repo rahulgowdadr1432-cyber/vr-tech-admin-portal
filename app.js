@@ -46,7 +46,7 @@ function simpleForm(page){
    ["Platform","platform"],["Technology","technology","textarea"],["Languages","languages"],
    ["Tagline","tagline"],["Description","description","textarea"],
    ["Status","status","select",["Planning","In Development","In Progress","Review","Completed"]],
-   ["Priority","priority","select",["High","Normal","Low"]],
+   ["Priority","priority","select",["Normal","High","Low"]],
    ["Progress % (leave blank if not measured)","progress","number"],
    ["Tasks (JSON array)","tasks","textarea"],["Milestones (JSON array)","milestones","textarea"],
    ["Updates (JSON array)","updates","textarea"],
@@ -79,6 +79,7 @@ const managedProjects=[
 {id:"portal",name:"VR TECH SOLUTIONS Admin Portal",url:"https://admin.vrtechsolutions24.in",repo:"https://github.com/rahulgowdadr1432-cyber/vr-tech-admin-portal"},
 {id:"aivora",name:"AIVORA",url:"https://aivora.vrtechsolutions24.in",app:"https://aivora.vrtechsolutions24.in",release:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID/actions/runs/48244436296",releaseLabel:"Signed Release APK · Build #116 · 09 Dec 2026",repo:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID",webRepo:"https://github.com/rahulgowdajio1432-arch/AIVORA-OFFICIAL-WEBSITE",note:"Direct APK / Play Store URL not registered"},
 {id:"lifora",name:"LIFORA",url:"https://lifora.vrtechsolutions24.in",app:"https://lifora.vrtechsolutions24.in",repo:"https://github.com/rahulgowdajio1432-arch/lifora-new-android",webRepo:"https://github.com/rahulgowdajio1432-arch/lifora-website",note:"Direct APK / Play Store URL not registered"},
+{id:"mira",name:"MIRA",note:"In Development · Android AI Application; public project card is published"},
 {id:"cloud",name:"VR AI CLOUD API",url:"https://api.vrtechsolutions24.in",health:"https://api.vrtechsolutions24.in/health",repo:"https://github.com/rahulgowdajio1432-arch/VR-AI-CLOUD-API"},{id:"apiAdmin",name:"VR AI CLOUD API Admin",url:"https://admin-api.vrtechsolutions24.in/admin"},
 {id:"nexora",name:"NEXORA",note:"Blueprint stage; no public links registered"}
 ];
