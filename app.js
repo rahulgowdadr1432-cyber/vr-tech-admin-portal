@@ -81,7 +81,7 @@ const managedProjects=[
 {id:"lifora",name:"LIFORA",url:"https://lifora.vrtechsolutions24.in",app:"https://lifora.vrtechsolutions24.in",repo:"https://github.com/rahulgowdajio1432-arch/lifora-new-android",webRepo:"https://github.com/rahulgowdajio1432-arch/lifora-website",note:"Direct APK / Play Store URL not registered"},
 {id:"mira",name:"MIRA",url:"https://vrtechsolutions24.in/#mira-project",note:"In Development · Android AI Application"},
 {id:"cloud",name:"VR AI CLOUD API",url:"https://api.vrtechsolutions24.in",health:"https://api.vrtechsolutions24.in/health",repo:"https://github.com/rahulgowdajio1432-arch/VR-AI-CLOUD-API"},{id:"apiAdmin",name:"VR AI CLOUD API Admin",url:"https://admin-api.vrtechsolutions24.in/admin"},
-{id:"nexora",name:"NEXORA",note:"Blueprint stage; no public links registered"}
+
 ];
 let projectChecks=JSON.parse(localStorage.getItem("vr-project-checks")||"{}");
 let healthMonitorTimer=null;
