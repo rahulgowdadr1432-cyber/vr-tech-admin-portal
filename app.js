@@ -79,7 +79,7 @@ const managedProjects=[
 {id:"portal",name:"VR TECH SOLUTIONS Admin Portal",url:"https://admin.vrtechsolutions24.in",repo:"https://github.com/rahulgowdadr1432-cyber/vr-tech-admin-portal"},
 {id:"aivora",name:"AIVORA",url:"https://aivora.vrtechsolutions24.in",app:"https://aivora.vrtechsolutions24.in",release:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID/actions/runs/48244436296",releaseLabel:"Signed Release APK · Build #116 · 09 Dec 2026",repo:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID",webRepo:"https://github.com/rahulgowdajio1432-arch/AIVORA-OFFICIAL-WEBSITE",note:"Direct APK / Play Store URL not registered"},
 {id:"lifora",name:"LIFORA",url:"https://lifora.vrtechsolutions24.in",app:"https://lifora.vrtechsolutions24.in",repo:"https://github.com/rahulgowdajio1432-arch/lifora-new-android",webRepo:"https://github.com/rahulgowdajio1432-arch/lifora-website",note:"Direct APK / Play Store URL not registered"},
-{id:"mira",name:"MIRA",url:"https://vrtechsolutions24.in/#mira-project",note:"In Development · Android AI Application"},
+{id:"mira",name:"MIRA",url:"https://vrtechsolutions24.in/#mira-project",note:"Android AI Application"},
 {id:"cloud",name:"VR AI CLOUD API",url:"https://api.vrtechsolutions24.in",health:"https://api.vrtechsolutions24.in/health",repo:"https://github.com/rahulgowdajio1432-arch/VR-AI-CLOUD-API"},{id:"apiAdmin",name:"VR AI CLOUD API Admin",url:"https://admin-api.vrtechsolutions24.in/admin"},
 
 ];
@@ -186,7 +186,25 @@ function projectRowsHTML(list){
  if(!list.length)return '<div class="empty">No projects found.</div>';
  const canEdit=["super_admin","admin"].includes(currentRole);
  const dateLabel=value=>value?new Date(value).toLocaleDateString("en-IN"):"—";
- return `<table><thead><tr><th>Project</th><th>Code</th><th>Category</th><th>Status</th><th>Priority</th><th>Progress</th><th>Tasks</th><th>Milestones</th><th>Updates</th><th>Public</th><th>Created</th><th>Updated</th><th>Action</th></tr></thead><tbody>${list.map(r=>`<tr><td><strong>${esc(r.project_name||"Project")}</strong><br><small>${esc(r.platform||"")}</small></td><td>${esc(r.project_code||"—")}</td><td>${esc(r.category||"—")}</td><td>${esc(r.status||"—")}</td><td>${esc(r.priority||"—")}</td><td>${r.progress==null?"Not measured":esc(r.progress)+"%"}</td><td>${Array.isArray(r.tasks)?r.tasks.length:0}</td><td>${Array.isArray(r.milestones)?r.milestones.length:0}</td><td>${Array.isArray(r.updates)?r.updates.length:0}</td><td>${r.is_public?"Yes":"No"}</td><td>${esc(dateLabel(r.created_at))}</td><td>${esc(dateLabel(r.updated_at))}</td><td>${canEdit?`<button class="btn tiny" type="button" data-edit-project="${esc(r.id)}">Edit</button>`:"—"}</td></tr>`).join("")}</tbody></table>`;
+ return `<table><thead><tr><th>Project</th><th>Code</th><th>Category</th><th>Status</th><th>Priority</th><th>Progress</th><th>Tasks</th><th>Milestones</th><th>Updates</th><th>Public</th><th>Created</th><th>Updated</th><th>Action</th></tr></thead><tbody>${list.map(r=>`<tr><td><strong>${esc(r.project_name||"Project")}</strong><br><small>${esc(r.platform||"")}</small></td><td>${esc(r.project_code||"—")}</td><td>${esc(r.category||"—")}</td><td>${esc(r.status||"—")}</td><td>${esc(r.priority||"—")}</td><td>${r.progress==null?"Not measured":esc(r.progress)+"%"}</td><td>${Array.isArray(r.tasks)?r.tasks.length:0}</td><td>${Array.isArray(r.milestones)?r.milestones.length:0}</td><td>${Array.isArray(r.updates)?r.updates.length:0}</td><td>${r.is_public?"Yes":"No"}</td><td>${esc(dateLabel(r.created_at))}</td><td>${esc(dateLabel(r.updated_at))}</td><td><button class="btn tiny" type="button" data-view-project="${esc(r.id)}">View Project</button> ${canEdit?`<button class="btn tiny" type="button" data-edit-project="${esc(r.id)}">Edit</button>`:""}</td></tr>`).join("")}</tbody></table>`;
+}
+async function viewProject(id){
+ const {data,error}=await sb.from("projects").select("*").eq("id",id).single();
+ if(error){alert("Could not load project: "+error.message);return}
+ const fields=Object.entries(data).filter(([k,v])=>v!==null&&v!==""&&!["id"].includes(k));
+ const rows=fields.map(([key,value])=>{
+  const label=key.replaceAll("_"," ").replace(/\\b\\w/g,c=>c.toUpperCase());
+  const shown=Array.isArray(value)||typeof value==="object"?JSON.stringify(value,null,2):String(value);
+  return `<div style="padding:10px 0;border-bottom:1px solid #303a50"><strong style="color:#e7eaf3">${esc(label)}</strong><div style="color:#cbd2e0;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px">${esc(shown)}</div></div>`;
+ }).join("");
+ const modal=document.createElement("div");
+ modal.id="projectViewModal";
+ modal.style.cssText="position:fixed;inset:0;z-index:1000;background:#000b;display:flex;align-items:center;justify-content:center;padding:18px";
+ modal.innerHTML=`<section style="width:min(760px,100%);max-height:85vh;overflow:auto;background:#151c2b;border:1px solid #354057;border-radius:14px;padding:20px;color:#e7eaf3"><div style="display:flex;align-items:center;gap:12px;justify-content:space-between"><h2 style="margin:0">${esc(data.project_name||"Project details")}</h2><button class="btn secondary" type="button" id="closeProjectView">Close</button></div><div style="margin-top:12px">${rows}</div></section>`;
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();
+ modal.querySelector("#closeProjectView").onclick=close;
+ modal.addEventListener("click",e=>{if(e.target===modal)close()});
 }
 async function editProject(id){
  const form=$("recordForm"),message=$("formMessage");
@@ -209,6 +227,7 @@ async function loadRecords(p){
   if(error)throw error;
   if(p==="projects"){
    h.innerHTML=projectRowsHTML(data||[]);
+   h.querySelectorAll("[data-view-project]").forEach(b=>b.addEventListener("click",()=>viewProject(b.dataset.viewProject)));
    h.querySelectorAll("[data-edit-project]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.editProject)));
   }else h.innerHTML=p==="enquiries"?enquiriesTableHTML(data||[]):tableHTML(data||[]);
  }catch(e){h.innerHTML=`<div class="empty">${esc(e.message)}. Confirm table schema and RLS.</div>`}
