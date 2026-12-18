@@ -37,7 +37,35 @@ async function signOut(){if(sb)await sb.auth.signOut();currentUser=null;currentR
 async function signIn(email,password){if(!sb){$("loginMessage").textContent="Supabase did not initialize.";return}const {data,error}=await sb.auth.signInWithPassword({email,password});if(error){$("loginMessage").textContent=error.message;return}await activateSession(data.user)}
 async function forgotPassword(){const email=$("email").value.trim();if(!email){$("loginMessage").textContent="Enter your email first.";return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:"https://admin.vrtechsolutions24.in"});$("loginMessage").textContent=error?error.message:"Password reset email sent."}
 function dashboardHTML(){return `<div class="grid">${stat("Total Customers")}${stat("Open Enquiries")}${stat("Active Projects")}${stat("Pending Payments")}${stat("Total Income")}${stat("Total Expenses")}${stat("Net Profit")}${stat("Team Members")}</div><div class="section"><h2>Revenue performance · recent months</h2><div id="dashboardChart" class="empty">Loading real transaction data…</div></div><div class="section"><h2>Quick Actions</h2><div class="quick"><button data-go="crm"><strong>◎ CRM overview</strong><span>Review customer and lead funnel</span></button><button data-go="pipeline"><strong>▤ Project pipeline</strong><span>Track delivery stages</span></button><button data-go="tickets"><strong>✉ Support center</strong><span>Manage customer issues</span></button><button data-go="approvals"><strong>✓ Approval inbox</strong><span>Review company requests</span></button><button data-go="sales"><strong>↗ Sales reports</strong><span>Download data and charts</span></button><button data-go="audit"><strong>≡ Audit activity</strong><span>Review protected audit events</span></button></div></div><div class="section"><h2>Recent transactions</h2><div id="recentActivity" class="empty">Loading…</div></div><div class="section"><h2>Action center</h2><div id="dashboardAlerts" class="notice-list">Loading alerts…</div></div>`}
-function simpleForm(page){const fields={customers:[["Customer name","name"],["Phone","phone"],["Email","email"],["Address","address"]],enquiries:[["Customer name","customer_name"],["Phone","phone"],["Service","service"],["Message","message","textarea"]],projects:[["Project name","project_name"],["Customer ID","customer_id","number"],["Price ₹","price","number"],["Start date","start_date","date"],["Deadline","deadline","date"]],finance:[["Transaction type","transaction_type","select",["Income","Expense"]],["Category","category"],["Amount ₹","amount","number"],["Description","description"],["Date","transaction_date","date"]],staff:[["Employee name","name"],["Phone","phone"],["Monthly salary ₹","monthly_salary","number"],["Email","email","email"],["Job title","job_title"],["Department","department"]],invoices:[["Invoice number","invoice_number"],["Customer ID","customer_id","number"],["Total amount ₹","total_amount","number"],["Paid amount ₹","paid_amount","number"],["Invoice date","invoice_date","date"],["Due date","due_date","date"]]};const input=f=>{const [label,name,type="text",opts=[]]=f;let c=type==="textarea"?`<textarea name="${name}" rows="3"></textarea>`:type==="select"?`<select name="${name}">${opts.map(o=>`<option>${o}</option>`).join("")}</select>`:`<input name="${name}" type="${type}" ${type==="number"?'min="0" step="0.01"':''}>`;return `<div><label>${esc(label)}</label>${c}</div>`};return `<div class="section"><h2>Add ${esc(info[page][0])}</h2><form id="recordForm"><div class="formrow">${(fields[page]||[]).map(input).join("")}</div><button class="btn" type="submit">Save record</button> <span id="formMessage" class="message" role="status"></span></form></div><div class="section"><div class="toolbar"><h2 style="margin:0 auto 0 0">${esc(info[page][0])} list</h2><button class="btn" data-export="tableData">Export CSV</button></div><div id="tableData" class="tablewrap"><div class="empty">Loading…</div></div></div>`}
+function simpleForm(page){
+ const fields={
+  customers:[["Customer name","name"],["Phone","phone"],["Email","email"],["Address","address"]],
+  enquiries:[["Customer name","customer_name"],["Phone","phone"],["Service","service"],["Message","message","textarea"]],
+  projects:[
+   ["Project name","project_name"],["Project code","project_code"],["Category","category"],
+   ["Platform","platform"],["Technology","technology","textarea"],["Languages","languages"],
+   ["Tagline","tagline"],["Description","description","textarea"],
+   ["Status","status","select",["Planning","In Development","In Progress","Review","Completed"]],
+   ["Priority","priority","select",["High","Normal","Low"]],
+   ["Progress % (leave blank if not measured)","progress","number"],
+   ["Tasks (JSON array)","tasks","textarea"],["Milestones (JSON array)","milestones","textarea"],
+   ["Updates (JSON array)","updates","textarea"],
+   ["Public website listing","is_public","select",["false","true"]],
+   ["Customer ID","customer_id","number"],["Price ₹","price","number"],
+   ["Start date","start_date","date"],["Deadline","deadline","date"]
+  ],
+  finance:[["Transaction type","transaction_type","select",["Income","Expense"]],["Category","category"],["Amount ₹","amount","number"],["Description","description"],["Date","transaction_date","date"]],
+  staff:[["Employee name","name"],["Phone","phone"],["Monthly salary ₹","monthly_salary","number"],["Email","email","email"],["Job title","job_title"],["Department","department"]],
+  invoices:[["Invoice number","invoice_number"],["Customer ID","customer_id","number"],["Total amount ₹","total_amount","number"],["Paid amount ₹","paid_amount","number"],["Invoice date","invoice_date","date"],["Due date","due_date","date"]]
+ };
+ const input=f=>{
+  const [label,name,type="text",opts=[]]=f;
+  let c=type==="textarea"?`<textarea name="${name}" rows="${["tasks","milestones","updates"].includes(name)?4:3}" ${["tasks","milestones","updates"].includes(name)?'placeholder="Enter a valid JSON array, for example: []"':""}></textarea>`:type==="select"?`<select name="${name}">${opts.map(o=>`<option value="${o}">${o}</option>`).join("")}</select>`:`<input name="${name}" type="${type}" ${type==="number"?'min="0" step="0.01"':""}>`;
+  return `<div><label>${esc(label)}</label>${c}</div>`;
+ };
+ const editId=page==="projects"?'<input type="hidden" name="recordId" id="projectRecordId" value="">':"";
+ return `<div class="section"><h2>${esc(info[page][0])} · Add / Edit</h2><form id="recordForm">${editId}<div class="formrow">${(fields[page]||[]).map(input).join("")}</div><button class="btn" type="submit">Save record</button> <button class="btn secondary" type="reset" id="resetProjectForm">Clear form</button> <span id="formMessage" class="message" role="status"></span></form></div><div class="section"><div class="toolbar"><h2 style="margin:0 auto 0 0">${esc(info[page][0])} list</h2><button class="btn" data-export="tableData">Export CSV</button></div><div id="tableData" class="tablewrap"><div class="empty">Loading…</div></div></div>`;
+}
 function salesHTML(){return `<div class="section"><h2>Reporting period</h2><div class="formrow"><div><label>From</label><input id="salesFrom" type="date"></div><div><label>To</label><input id="salesTo" type="date"></div></div><button id="runSalesReport" class="btn">Apply range</button> <button class="btn" data-export="salesTable">Export CSV</button><p id="salesMessage" class="message" role="status"></p></div><div id="salesMetrics" class="grid">${stat("Sales revenue")}${stat("Expenses")}${stat("Net sales")}${stat("Invoice balance")}</div><div class="section"><h2>Monthly revenue</h2><div id="salesChart" class="empty">Loading…</div></div><div class="section"><h2>Income transactions</h2><div id="salesTable" class="tablewrap empty">Loading…</div></div>`}
 function crmHTML(){return `<div class="grid">${stat("Customers")}${stat("Leads")}${stat("Income")}${stat("Lead conversion")}</div><div class="section"><h2>Lead conversion funnel</h2><div id="crmFunnel" class="empty">Loading…</div></div><div class="section"><h2>Recent leads</h2><div id="crmLeads" class="empty">Loading…</div></div>`}
 function pipelineHTML(){return `<div class="section"><div class="toolbar"><h2 style="margin:0 auto 0 0">Delivery board</h2><span class="support-meta">Drag a project card to update its stage</span></div><div id="pipelineBoard" class="empty">Loading…</div></div>`}
@@ -153,8 +181,63 @@ function sumType(list,type){return list.filter(r=>String(r.transaction_type).toL
 function tableHTML(list,keys){if(!list.length)return'<div class="empty">No records found.</div>';const cols=keys||Object.keys(list[0]).slice(0,8);return`<table><thead><tr>${cols.map(k=>`<th>${esc(k.replaceAll("_"," "))}</th>`).join("")}</tr></thead><tbody>${list.map(r=>`<tr>${cols.map(k=>`<td>${esc(typeof r[k]==="object"?JSON.stringify(r[k]):r[k]??"—")}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
 function enquiriesTableHTML(list){if(!list.length)return'<div class="empty">No enquiries found.</div>';const statuses=["New","Contacted","Completed"];return`<table><thead><tr><th>Customer</th><th>Phone</th><th>Service</th><th>Message</th><th>Status</th><th>Created</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.customer_name)}</td><td>${esc(r.phone)}</td><td>${esc(r.service)}</td><td>${esc(r.message||"—")}</td><td><select class="status-select" aria-label="Update enquiry status" data-enquiry-id="${esc(r.id)}" data-old-status="${esc(r.status||"New")}" onchange="updateEnquiryStatus(this)">${statuses.map(v=>`<option value="${v}" ${(r.status||"New")===v?"selected":""}>${v}</option>`).join("")}</select></td><td>${esc(r.created_at||"—")}</td></tr>`).join("")}</tbody></table>`}
 async function updateEnquiryStatus(control){const id=control.dataset.enquiryId,next=control.value,previous=control.dataset.oldStatus||"New";control.disabled=true;try{const {error}=await sb.from("enquiries").update({status:next}).eq("id",id);if(error)throw error;control.dataset.oldStatus=next;const note=document.createElement("span");note.className="message";note.textContent="Saved";control.parentElement.appendChild(note);setTimeout(()=>note.remove(),1800);await audit("enquiry.status_updated",{enquiry_id:id,status:next})}catch(e){control.value=previous;alert("Status save failed: "+e.message)}finally{control.disabled=false}}
-async function loadRecords(p){const h=$("tableData");try{const {data,error}=await sb.from(tables[p]).select("*").order("created_at",{ascending:false}).limit(100);if(error)throw error;h.innerHTML=p==="enquiries"?enquiriesTableHTML(data||[]):tableHTML(data||[])}catch(e){h.innerHTML=`<div class="empty">${esc(e.message)}. Confirm table schema and RLS.</div>`}}
-async function saveRecord(e,p){e.preventDefault();const m=$("formMessage"),o=Object.fromEntries(new FormData(e.currentTarget));Object.keys(o).forEach(k=>{if(o[k]==="")delete o[k]});["customer_id","price","amount","monthly_salary","total_amount","paid_amount"].forEach(k=>{if(o[k])o[k]=Number(o[k])});if(p==="enquiries"&&!o.status)o.status="New";if(p==="projects"&&!o.status)o.status="Planning";if(p==="staff")o.active=true;const {error}=await sb.from(tables[p]).insert(o);if(error){m.textContent=error.message;return}m.textContent="Saved.";e.currentTarget.reset();await loadRecords(p);await audit("record.created",{table:tables[p]})}
+function projectRowsHTML(list){
+ if(!list.length)return '<div class="empty">No projects found.</div>';
+ const canEdit=["super_admin","admin"].includes(currentRole);
+ return `<table><thead><tr><th>Project</th><th>Code</th><th>Category</th><th>Status</th><th>Priority</th><th>Progress</th><th>Public</th><th>Action</th></tr></thead><tbody>${list.map(r=>`<tr><td><strong>${esc(r.project_name||"Project")}</strong><br><small>${esc(r.platform||"")}</small></td><td>${esc(r.project_code||"—")}</td><td>${esc(r.category||"—")}</td><td>${esc(r.status||"—")}</td><td>${esc(r.priority||"—")}</td><td>${r.progress==null?"Not measured":esc(r.progress)+"%"}</td><td>${r.is_public?"Yes":"No"}</td><td>${canEdit?`<button class="btn tiny" type="button" data-edit-project="${esc(r.id)}">Edit</button>`:"—"}</td></tr>`).join("")}</tbody></table>`;
+}
+async function editProject(id){
+ const form=$("recordForm"),message=$("formMessage");
+ if(!form)return;
+ message.textContent="Loading project…";
+ const {data,error}=await sb.from("projects").select("*").eq("id",id).single();
+ if(error){message.textContent="Could not load project: "+error.message;return}
+ for(const [key,value] of Object.entries(data)){
+  const field=form.elements.namedItem(key);
+  if(!field)continue;
+  field.value=["tasks","milestones","updates"].includes(key)?JSON.stringify(value??[],null,2):value??"";
+ }
+ message.textContent="Editing "+(data.project_name||"project")+". Save to update this record.";
+ form.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadRecords(p){
+ const h=$("tableData");
+ try{
+  const {data,error}=await sb.from(tables[p]).select("*").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  if(p==="projects"){
+   h.innerHTML=projectRowsHTML(data||[]);
+   h.querySelectorAll("[data-edit-project]").forEach(b=>b.addEventListener("click",()=>editProject(b.dataset.editProject)));
+  }else h.innerHTML=p==="enquiries"?enquiriesTableHTML(data||[]):tableHTML(data||[]);
+ }catch(e){h.innerHTML=`<div class="empty">${esc(e.message)}. Confirm table schema and RLS.</div>`}
+}
+async function saveRecord(e,p){
+ e.preventDefault();
+ const m=$("formMessage"),o=Object.fromEntries(new FormData(e.currentTarget));
+ const recordId=o.recordId||null;delete o.recordId;
+ Object.keys(o).forEach(k=>{if(o[k]==="")delete o[k]});
+ ["customer_id","price","amount","monthly_salary","total_amount","paid_amount","progress"].forEach(k=>{if(o[k]!==undefined)o[k]=Number(o[k])});
+ if(p==="enquiries"&&!o.status)o.status="New";
+ if(p==="projects"){
+  if(!o.status)o.status="Planning";
+  if(!o.priority)o.priority="Normal";
+  for(const key of ["tasks","milestones","updates"]){
+   try{o[key]=o[key]?JSON.parse(o[key]):[]}catch(err){m.textContent=key+" must be valid JSON. Example: []";return}
+   if(!Array.isArray(o[key])){m.textContent=key+" must be a JSON array.";return}
+  }
+  o.is_public=String(o.is_public)==="true";
+  o.updated_at=new Date().toISOString();
+ }
+ if(p==="staff")o.active=true;
+ const result=recordId?await sb.from(tables[p]).update(o).eq("id",recordId).select("id").maybeSingle():await sb.from(tables[p]).insert(o).select("id").single();
+ if(result.error){m.textContent=result.error.message;return}
+ if(recordId&&!result.data){m.textContent="No record was updated. Check your admin permission and RLS policy.";return}
+ m.textContent=recordId?"Updated successfully.":"Saved.";
+ e.currentTarget.reset();
+ if(p==="projects")$("projectRecordId").value="";
+ await loadRecords(p);
+ await audit(recordId?"project.updated":"record.created",{table:tables[p],id:result.data?.id||recordId});
+}
 async function loadDashboard(){const countTables=["customers","enquiries","projects","staff"];const cs=await Promise.all(countTables.map(t=>sb.from(t).select("*",{count:"exact",head:true})));const [tx,inv,recent]=await Promise.all([sb.from("transactions").select("transaction_type,amount,transaction_date,description,created_at").limit(2000),sb.from("invoices").select("total_amount,paid_amount").limit(1000),sb.from("transactions").select("transaction_type,amount,transaction_date,description,created_at").order("created_at",{ascending:false}).limit(6)]);const list=tx.error?[]:tx.data||[],income=sumType(list,"income"),expense=sumType(list,"expense"),due=inv.error?null:(inv.data||[]).reduce((s,r)=>s+Math.max(0,Number(r.total_amount||0)-Number(r.paid_amount||0)),0);const vals=[cs[0].error?"—":cs[0].count,cs[1].error?"—":cs[1].count,cs[2].error?"—":cs[2].count,due===null?"—":money(due),tx.error?"—":money(income),tx.error?"—":money(expense),tx.error?"—":money(income-expense),cs[3].error?"—":cs[3].count];document.querySelectorAll("#pageContent .stat .value").forEach((el,i)=>el.textContent=vals[i]??"—");renderChart(list.filter(r=>String(r.transaction_type).toLowerCase()==="income"),$("dashboardChart"));$("recentActivity").innerHTML=recent.error?`<div class="empty">${esc(recent.error.message)}</div>`:tableHTML(recent.data||[],["transaction_type","description","transaction_date","amount"]);const alerts=[];if(!inv.error){const unpaid=(inv.data||[]).filter(r=>Number(r.total_amount||0)>Number(r.paid_amount||0)).length;if(unpaid)alerts.push(`<div class="notice-row"><strong>${unpaid} unpaid invoice(s)</strong> · check collections.</div>`)}try{const ar=await rows("approval_requests","status");const pending=ar.filter(a=>/pending/i.test(a.status||"")).length;if(pending)alerts.push(`<div class="notice-row"><strong>${pending} approval(s) need review.</strong></div>`)}catch{}$("dashboardAlerts").innerHTML=alerts.join("")||'<div class="notice-row">No outstanding alerts found from available data.</div>';const report=$("dashboardReport");if(report)report.innerHTML=`<div data-csv="dashboardReport">Customers,${vals[0]}\nEnquiries,${vals[1]}\nProjects,${vals[2]}\nIncome,${tx.error?"Unavailable":income}\nExpenses,${tx.error?"Unavailable":expense}\nNet profit,${tx.error?"Unavailable":income-expense}</div>`}
 function renderChart(list,holder){if(!holder)return;const m=new Map();list.forEach(r=>{const d=String(r.transaction_date||r.created_at||"");if(d.length>=7)m.set(d.slice(0,7),(m.get(d.slice(0,7))||0)+Number(r.amount||0))});const data=[...m.entries()].sort(([a],[b])=>a.localeCompare(b)).slice(-8);if(!data.length){holder.innerHTML='<div class="empty">No dated income data available. Add transactions to see the chart.</div>';return}const max=Math.max(...data.map(x=>x[1]),1),x=i=>40+i*(620/Math.max(data.length-1,1)),y=v=>145-v/max*110,pts=data.map((d,i)=>`${x(i)},${y(d[1])}`).join(" "),area=`M ${x(0)},160 L ${data.map((d,i)=>`${x(i)},${y(d[1])}`).join(" L ")} L ${x(data.length-1)},160 Z`;holder.innerHTML=`<svg class="chart-svg" viewBox="0 0 700 195" role="img" aria-label="Revenue by month"><defs><linearGradient id="fillRev" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8b83ff" stop-opacity=".36"/><stop offset="1" stop-color="#8b83ff" stop-opacity="0"/></linearGradient></defs><path d="${area}" fill="url(#fillRev)"/><polyline class="chart-line" points="${pts}" fill="none" stroke="#9b93ff" stroke-width="3" stroke-linecap="round"/>${data.map((d,i)=>`<circle class="chart-point" style="animation-delay:${i*60}ms" cx="${x(i)}" cy="${y(d[1])}" r="4" fill="#d1ceff"><title>${esc(d[0])}: ${money(d[1])}</title></circle><text x="${x(i)}" y="181" text-anchor="middle" fill="#929bb0" font-size="10">${esc(d[0].slice(2))}</text>`).join("")}</svg>`}
 async function loadCRM(){try{const [c,l,p,t]=await Promise.all([rows("customers"),rows("enquiries"),rows("projects"),rows("transactions","transaction_type,amount")]);const won=p.filter(x=>/complete|won|delivered/i.test(x.status||"")).length;document.querySelectorAll("#pageContent .stat .value").forEach((e,i)=>e.textContent=[c.length,l.length,money(sumType(t,"income")),l.length?`${Math.round(won/l.length*100)}%`:"—"][i]);$("crmFunnel").innerHTML=`<div class="grid">${stat("New leads",l.filter(x=>/new|open|pending/i.test(x.status||"new")).length)}${stat("In progress",l.filter(x=>/contact|qualif|progress/i.test(x.status||"")).length)}${stat("Projects won",won)}</div>`;$("crmLeads").innerHTML=tableHTML(l.slice(0,20),["customer_name","service","status","created_at"])}catch(e){$("crmFunnel").textContent=`CRM data unavailable: ${e.message}`}}
