@@ -79,7 +79,6 @@ const managedProjects=[
 {id:"portal",name:"VR TECH SOLUTIONS Admin Portal",url:"https://admin.vrtechsolutions24.in",repo:"https://github.com/rahulgowdadr1432-cyber/vr-tech-admin-portal"},
 {id:"aivora",name:"AIVORA",url:"https://aivora.vrtechsolutions24.in",app:"https://aivora.vrtechsolutions24.in",release:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID/actions/runs/48244436296",releaseLabel:"Signed Release APK · Build #116 · 09 Dec 2026",repo:"https://github.com/rahulgowdajio1432-arch/AIVORA-NEW-ANDROID",webRepo:"https://github.com/rahulgowdajio1432-arch/AIVORA-OFFICIAL-WEBSITE",note:"Direct APK / Play Store URL not registered"},
 {id:"lifora",name:"LIFORA",url:"https://lifora.vrtechsolutions24.in",app:"https://lifora.vrtechsolutions24.in",repo:"https://github.com/rahulgowdajio1432-arch/lifora-new-android",webRepo:"https://github.com/rahulgowdajio1432-arch/lifora-website",note:"Direct APK / Play Store URL not registered"},
-{id:"mira",name:"MIRA",url:"https://vrtechsolutions24.in/#mira-project",note:"Android AI Application"},
 {id:"cloud",name:"VR AI CLOUD API",url:"https://api.vrtechsolutions24.in",health:"https://api.vrtechsolutions24.in/health",repo:"https://github.com/rahulgowdajio1432-arch/VR-AI-CLOUD-API"},{id:"apiAdmin",name:"VR AI CLOUD API Admin",url:"https://admin-api.vrtechsolutions24.in/admin"},
 
 ];
@@ -87,6 +86,10 @@ let projectChecks=JSON.parse(localStorage.getItem("vr-project-checks")||"{}");
 let healthMonitorTimer=null;
 let healthNotifications=JSON.parse(localStorage.getItem("vr-health-notifications")||"[]");
 let previousHealthStates=JSON.parse(localStorage.getItem("vr-health-last-states")||"{}");
+// Retire the discontinued MIRA project from this browser health monitor and its cached alerts.
+delete projectChecks.mira;localStorage.setItem("vr-project-checks",JSON.stringify(projectChecks));
+delete previousHealthStates.mira;localStorage.setItem("vr-health-last-states",JSON.stringify(previousHealthStates));
+healthNotifications=healthNotifications.filter(n=>n.id!=="mira"&&!String(n.id||"").startsWith("mira-")&&String(n.name||"").toLowerCase()!=="mira");localStorage.setItem("vr-health-notifications",JSON.stringify(healthNotifications));
 async function callGsc(action){
  const {data:{session}}=await sb.auth.getSession();
  if(!session?.access_token)throw new Error("Please sign in again.");
