@@ -105,7 +105,6 @@ function businessReportsHTML(){return `
  <div class="section"><h2>Customer & enquiry activity</h2><div id="businessReportCustomers" class="tablewrap empty">Loading…</div></div>
  <div class="section"><h2>Operational report</h2><div id="businessReportOperations" class="tablewrap empty">Loading…</div></div>
  <div class="section"><h2>Exportable KPI summary</h2><div id="businessReportTable" class="tablewrap empty">Loading…</div></div>`}
-}
 
 async function loadAlertCenter(){
  const refresh=$("refreshAlertCenter");if(refresh)refresh.onclick=loadAlertCenter;
